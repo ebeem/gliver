@@ -111,8 +111,8 @@
 (define-var *message-timeout* 8
             "Timeout in seconds for notification messages.")
 
-;;; theme options
-(define-var *theme-font* "iosevka Bold"
+;;; theme options, with fallback
+(define-var *theme-font* "Iosevka Bold, Iosevka, Terminus, Iosevka Nerd Font Mono Bold, Symbols Nerd Font Mono Bold"
             "The primary font family used across the application interface.")
 (define-var *theme-font-size* 15
             "The default UI font size in points.")
