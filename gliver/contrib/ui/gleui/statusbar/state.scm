@@ -172,13 +172,13 @@
             "Position of the statusbar: 'top or 'bottom.")
 (define-var *statusbar-height* 32
             "Height of the statusbar in pixels.")
-(define-var *statusbar-margin-top* 4
+(define-var *statusbar-margin-top* 0
             "Top margin of the statusbar.")
 (define-var *statusbar-margin-bottom* 0
             "Bottom margin of the statusbar.")
-(define-var *statusbar-margin-left* 8
+(define-var *statusbar-margin-left* 0
             "Left margin of the statusbar.")
-(define-var *statusbar-margin-right* 8
+(define-var *statusbar-margin-right* 0
             "Right margin of the statusbar.")
 (define-var *statusbar-padding-x* 8
             "Horizontal inner padding of the statusbar.")
