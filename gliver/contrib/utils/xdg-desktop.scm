@@ -65,8 +65,7 @@ Parameters: (SYSTEMD?)
                                #:no-block? #t)
         (log-warn "systemctl restart portals failed"))
       (when (executable-exists? "pkill")
-        (let* ((status (system* "pkill" "-f"
-                                "(^|/)xdg-desktop-portal(-wlr)?([[:space:]]|$)"))
+        (let* ((status (system* "pkill" "-f" "xdg-desktop-portal"))
                (rc (status:exit-val status)))
           ;; exit status 1 means no matching portal processes were running
           (unless (and rc (memv rc '(0 1)))
