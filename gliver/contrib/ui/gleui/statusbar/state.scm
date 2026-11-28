@@ -194,7 +194,7 @@
             "Border color of the statusbar.")
 (define-var *statusbar-border-width* 0
             "Border width of the statusbar in pixels (0 for no border).")
-(define-var *statusbar-border-radius* 10
+(define-var *statusbar-border-radius* 0
             "Corner border radius of the statusbar (0 for rectangular bar, >0 for floating island).")
 (define-var *statusbar-pill-radius* 6
             "Default corner border radius for module capsules.")
