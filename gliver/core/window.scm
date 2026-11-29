@@ -214,17 +214,32 @@ Parameters: (WINDOW [#:focus #t])
          (windows (if container (container-windows container) '()))
          (idx (list-index (lambda (w) (eq? w window)) windows))
          (windows-remaining (delq window windows))
-         (window-target (and (pair? windows-remaining)
-                             (if (and idx (< idx (length windows-remaining)))
-                                 (list-ref windows-remaining idx)
-                                 (last windows-remaining)))))
+         (prev-window (and container (container-window-previous container)))
+         (window-target (cond
+                         ;; prev-window if it's set and valid
+                         ((and (window? prev-window)
+                               (not (window-destroyed? prev-window))
+                               (memq prev-window windows-remaining))
+                          prev-window)
+                         ;; last window in container if no prev is available
+                         ((pair? windows-remaining)
+                          (if (and idx (< idx (length windows-remaining)))
+                              (list-ref windows-remaining idx)
+                              (last windows-remaining)))
+                         (else #f))))
     (%window-container-set! window #f)
     (when container
       (%container-windows-set! container windows-remaining)
+      ;; remove any reference to current window
+      (when (eq? prev-window window)
+        (%container-window-previous-set! container #f))
       (gliver-hook-run! *window-container-removed-hook* window container)
       ;; if removed window is currently focused, focus another window
       (when (eq? (container-window-current container) window)
         (%container-window-current-set! container window-target)
+        ;; we have focused previous window, shouldn't be previous anymore
+        (when (eq? prev-window window-target)
+          (%container-window-previous-set! container #f))
         (cond
          ;; if we have a target window, focus it
          (window-target
@@ -293,6 +308,12 @@ Parameters: (WINDOW [#:seat #f] [#:focus-parent #t] [#:force #f])
       ;; set window as current for its container to focus it if it's
       ;; focusing another window
       (when (container? container)
+        ;; set current container window as previous
+        (let ((prev-window (container-window-current container)))
+          (when (and (window? prev-window)
+                     (not (window-destroyed? prev-window))
+                     (not (eq? prev-window window)))
+            (%container-window-previous-set! container prev-window)))
         (%container-window-current-set! container window)
         ;; also focus container if it's not focused and focus-parent it #t
         (when focus-parent
