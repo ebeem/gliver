@@ -1,34 +1,321 @@
+* Overview & Philosophy
+
+~Gliver~ is a keyboard-driven, extensible Wayland window manager written in ~GNU Guile Scheme (3.0+)~. It's built on top of ~River (v0.4+)~, and takes inspiration from ~Emacs~ and ~StumpWM~ in the way it treats the window manager as a live and inspect able Lisp machine. Of course similar to ~Emacs~, ~Gliver~ is written in the same language as the configuration. This allows users to become ~Gliver~ developers after spending a lot of time configuring their window manager.
+
+* Architecture & Project Structure
+
+** Architecture
+
+Before studying ~Gliver~'s code, it's important to understand how it relates to ~River~. ~River~ solved a huge ~Wayland~ problem which the easy of building window managers. I am not about to provide detailed overview of ~River~ itself, but to understand the rational behind selecting its approach, check the below quick summary of the ~Wayland~ scene:
+- ~X11~ (legacy) had a much easier approach to build window managers, developers used to only write logic for window management (compositors are other software).
+- ~Wayland~'s design make compositor and window manager the same component. This has advantages, but makes it hard to develop window managers.
+- ~wlroots~ (and other libraries) made it easier develop ~Wayland~ compositors, they market themselves as the libraries that will save you writing 40k lines of code you had to write for your compositor anyway.
+- ~River~ is ~Wayland~ compositor (based on ~wlroots~) that's designed to almost recover how easy it was to develop ~X11~ window managers. You may find ~River~ tiny window managers with only 500 lines of code (excluding libraries like ~libwayland~).
+
+#+BEGIN_SRC text
+
+  +-------------------------------------------------------------+
+  |                      River Compositor                       |
+  |         (DRM/KMS, GPU Rendering, Input Devices, Seats)      |
+  +-------------------------------------------------------------+
+                  | Wayland Events                ▲ Wayland Requests
+                  ▼ (windows, outputs, seats)     | (arrange windows, bindings)
+  +-------------------------------------------------------------+
+  |                   Gliver Window Manager                     |
+  |                                                             |
+  |   gliver/wayland/  Wayland client & protocl layer           |
+  |   gliver/river/    Abstract Wayland requests layer          |
+  |   gliver/core/     Outputs, workspaces, containers, hooks   |
+  |   gliver/contrib/  Commands, layouts, keymaps, Gleui, REPL  |
+  +-------------------------------------------------------------+
+#+END_SRC
+
+** Project Structure
+
+The project structure below gives you enough information to start hacking ~Gliver~, it's not meant to be very detailed so you don't get lost in the different components involved.
+
+#+BEGIN_SRC text
+gliver/
+├── bin/
+│   ├── gliver                 # main executable entry point & startup sequence
+│   └── gliver-repl            # cli client for gliver's REPL
+├── protocols/                 # upstream Wayland & river protocol in XML format
+├── tools/
+│   ├── generate-bindings.scm  # scanner to generate from XML Guile wayland binding
+├── gliver/
+│   ├── deps/                  # low-level C ffi bindings (libraries I couldn't find)
+│   ├── wayland/
+│   │   ├── client.scm         # libwayland-client ffi wrapper (plan is to move to deps)
+│   │   └── gen/               # auto-generated wayland protocol bindings (make gen)
+│   ├── river/                 # low-level wayland protocol managers making calls safter and more schemy
+│   ├── core/                  # high-level wayland protocol variables and functions (user facing)
+│   └── contrib/               # contributed features, layouts, commands, keymaps, UI & debug tools
+├── doc/                       # manuals, style guides, roadmap, examples
+├── Makefile                   # build, install, and `make gen` scripts
+└── guix.scm                   # GNU Guix dev environment definition
+#+END_SRC
+
+What's very important to understand in this section is:
+- ~/protocols~ has raw XML [[https://wayland.app/protocols][Wayland protocols]].
+- ~/gliver/wayland/gen~ is these XML protocols auto-generated via =make gen=.
+- ~/gliver/river~ is an abstraction of these auto-generated protocols, it introduces a safety layer, turns callbacks into guile hooks, and better document the protocol and enhances its usability.
+- ~/gliver/core~ is that user-facing functions and variables that will be utilizing this Wayland/river abstraction layer to make it much user friendly to configure ~gliver~.
+
+An example that clarifies the idea, a user can do the following in their configuration file:
+
+#+begin_src scheme
+  (set! *keyboard-layouts* '("us" "ara"))
+#+end_src
+
+The variable =*keyboard-layouts*= is defined in ~gliver/core~, it will have the proper hooks and execute the needed calls from ~/gliver/river~ which will be executing auto-generated calls in ~/gliver/wayland/gen~. While it's possible for user to actually for directly to ~/gliver/river~, ~Gliver~ wants to always make it easy by adding these friendly abstractions. You will be surprised to see that:
+- ~core~ module here uploads the keyboard layouts whenever needed by listening to hooks and calling the ~river~ module.
+- ~river~ module takes the parameters from core and convert them into the format expected which involves passing the parameters to the auto-generated ~wayland~ modules as file descriptors!.
+
+This should clarify the intention behind this separation of the modules. Also, there is actually a plan to later create libraries based on what was developed for ~gliver~. These libraries will be for ~wayland~ and for ~river~ in which ~gliver~ will have dependency on them so other project can benefit from the ~river~ module which is considered just a river binding of some sort. This should make it clear that one can actually tame ~gliver~ and create their own window manager by simply replacing the ~core~ modules with their own. However, that should be necessary as ~gliver~ is built to be very flexible with the ~core~ modules.
+
+** Dependency Flow
+
+There is a clear separation of ~gliver~ modules which should help in getting started. This flow may not be followed by all modules, I am still working on ensure strictly following it in all of ~gliver~'s code. The flow goes downward, this means layers can use modules from their parents, but parents can't use modules in their children.
+
+#+BEGIN_SRC text
+├── gliver/deps/* + gliver/wayland/*
+├── (gliver core-base)    ; logs, helpers, hooks, types
+├── (gliver river *)      ; Wayland protocols
+├── (gliver core *)       ; output, workspace, container, window, seat, keymaps
+└── (gliver contrib *)    ; layouts, commands, keybindings, gleui, statusbar, repl, palette, toast, notifications
+#+END_SRC
+
+* Building and Running
+
+** Prerequisites
+
+- GNU Guile (3.0+)
+- River (v0.4+)
+- libwayland
+- libxkbcommon
+- librsvg
+- Guile-Cairo
+- Pango
+- GNU Make
+- pkgconf
+
+Optional dependencies (recommended for starters)
+- any of foot, kitty, alacritty, ghostty, tilix, xterm (default terminal) \\
+  Can be configured via =*terminal*= variable.
+- iosevka font (default font) and a nerd font for statusbar icons \\
+  Can be configured via =*theme-font*= variable.
+
+*** Guix
+Use ~guix.scm~ via =guix shell=
+
+*** Arch Linux
+#+BEGIN_SRC sh
+sudo pacman -S --needed guile river wayland wayland-protocols libxkbcommon librsvg pango make pkgconf
+sudo make install
+#+END_SRC
+
+#+begin_quote
+Note: guile-cairo is only available in AUR, either build it yourself or use an AUR helper to install it
+#+end_quote
+
+#+BEGIN_SRC sh
+yay -S guile-cairo
+# paru -S guile-cairo
+#+END_SRC
+
+** Building
+
+Building Gliver from source is straightforward:
+
+#+BEGIN_SRC sh
+make
+sudo make install
+#+END_SRC
+
+** Running
+
+As a hacker, you probably want to run ~Gliver~ directly from source without installing it on your system, which is ideal for rapid development and testing. Ensure that ~River~ is running first, then execute:
+
+#+BEGIN_SRC sh
+make && make run
+#+END_SRC
+
+#+begin_quote
+*Note:* If you are running ~River~ in a nested session (which is useful for debugging), you must set the correct ~WAYLAND_DISPLAY~ environment variable before starting ~Gliver~:
+#+end_quote
+
+#+BEGIN_SRC sh
+export WAYLAND_DISPLAY=wayland-2
+make && make run
+#+END_SRC
+
+#+begin_quote
+Note: exporting =WAYLAND_DISPLAY= allows you to also run ~Gliver~ from another display like ~tty~ in case ~Gliver~ crashes and your keybindings are lost.
+#+end_quote
+
+** Live REPL, IPC, and Logs
+
+Starting ~gliver~ executes its entry point script which is located at ~bin/gliver~. This script will open a ~REPL~ and ~IPC~ sockets in addition to start logging events in the below locations:
+
+- *Logs*: =${XDG_STATE_HOME}/gliver/gliver.log=.
+- *REPL socket*: =${XDG_STATE_HOME}/gliver/repl.sock=
+- *IPC socket*: =${XDG_STATE_HOME}/gliver/ipc.sock=
+
+#+begin_quote
+~XDG_STATE_HOME~ is typically =~/.local/state=, but better check paths in your environment variables.
+#+end_quote
+
+#+begin_quote
+If you run ~gliver~ in a nested session or in another display (such as =display-2=, ~gliver~ will create a new directory with the display name in =${XDG_STATE_HOME}/gliver= and place its logs and sockets there. For example, the ~REPL~ socket for =display-2= will be: =${XDG_STATE_HOME}/gliver/wayland-2/repl.sock=
+#+end_quote
+
+You may also want to use the built-in ~REPL~, which is not recommended for hackers. It's just a utility provided for the sake of completeness and mainly a ~CLI~ tool that will enable other languages to interact with ~gliver~. You can for example print the whole tree state of ~gliver~.
+
+#+begin_src bash
+gliver-repl -e '(format #t (manager-print-tree))'
+#+end_src
+
+The recommended method for rapid development is to use an environment that offers great integration with the ~REPL~ such as Emacs [[https://www.nongnu.org/geiser/][Geiser]] or [[https://git.sr.ht/~abcdw/emacs-arei][Arei]]. However, it's up to you what tool you choose or what workflow you find more productive.
+
+** Logging Levels
+Logging is all defined in [[file:../gliver/core/logs.scm][gliver/core/logs.scm]], you will find many variables that helps during debugging:
+
+- =(log-level-set! 'debug)=: set the log level of ~gliver~ to desired one. Available options are (='debug=, ='info=, ='warn=, ='error=). There are macros to log in the same file such as =log-info= which you will see being used in the project quite a lot (default is ='info=).
+- =*log-hooks*=: logs all hooks calls when set to =#t=, useful to debug gliver hooks in cases such as infinite loops, random unexpected calls, etc (default is =#f=, this spams logs).
+- =*log-sequences*=: logs =manage_start= / =manage_finish= and =render_start= / =render_finish= river events. (default is =#f=, this spams logs).
+- =*log-river-calls*=: logs every ~Wayland~ request and event sent sent to or received by ~River~. Useful to understand and study the ~River~ calls and protocols (default is =#f=, this spams logs).
+
 * Data Types
 
-Gliver models its core state using Guile SRFI-9 records defined in [[file:../gliver/core/types.scm][gliver/core/types.scm]]. The data model is hierarchical and tracks the Wayland state as well as internal window management state.
+~Gliver~ models its core state using Guile ~SRFI-9~ records. The main types are defined in [[file:../gliver/core/types.scm][gliver/core/types.scm]] (some exist in other modules). Each record defines it's ~printer~ to have a better description with some important details included when printing the state using ~manager-print-tree~. The ~*manager*~ is the singleton that stores all of session data in it. It's very useful to visualize these types as they will have more information than what can be listed below.
 
-** Hierarchy Overview
+#+BEGIN_SRC text
+*manager* (<manager-state>)
+├── outputs (list <output>)
+│   ├── workspace-current / workspace-previous
+│   └── workspaces (list <workspace>)
+│       ├── layout (alist or symbol, e.g. ((layout . scrolling)))
+│       ├── container-current / container-previous
+│       └── containers (list <container>)
+│           ├── geometry (x, y, width, height)
+│           ├── window-current / window-previous
+│           └── windows (list <window>)
+├── seats (list <seat>)
+│   └── window-focused / window-entered / pointer-op? / focus-type
+├── windows (list <window>)   ; flat global list for fast iteration
+└── keymaps (list <keymap>)   ; keymaps (submaps) and their keybindings
+#+END_SRC
 
-- =manager-state= (Singleton, tracks global state)
-  - =outputs= (List of =<output>= records)
-    - =workspaces= (List of =<workspace>= records per output)
-      - =containers= (List of =<container>= records per workspace)
-        - =windows= (List of =<window>= records per container)
-  - =seats= (List of =<seat>= records)
-  - =windows= (Global list of all managed =<window>= records, used to quickly loop over all available windows rather than going over each workspace and container )
+** State Tree Example
+An example of ~manager-print-tree~ where state is visualized with important fields defined in ~printer~ of each record type.
 
-** Core Records
+#+BEGIN_SRC text
+▸ #<manager proxy=#<pointer 0x55ebf3d1e1a0> outputs=3 keymaps=7>
+  └─▸ #<output name="output-0" wl-name="HDMI-A-1" pos=1920x1080+0+0 usable=1920x1080+0+0 workspaces=9 current-workspace=4 prev-workspace=5>
+    └─▸ #<workspace id=4 name="11-browser" container-current-id=4, container-previous-id=4 tag=16 layout=manual>
+      └─▸ #<container id=4 pos=1898x1058+11+11 usable=1898x1036+11+33 wins=5 current-win=41 prev-win=38>
+        └─▸ #<window id=7 proxy=#<pointer 0x55ebf41d31c0> app-id="emacs" visible=#t pos=1898x1036@11x33 container=4>
+        └─▸ #<window id=20 proxy=#<pointer 0x55ebf45747e0> app-id="foot" visible=#t pos=1898x1036@11x33 container=4>
+        └─▸ #<window id=33 proxy=#<pointer 0x55ebf43b7170> app-id="gimp" visible=#t pos=1898x1036@11x33 container=4>
+#+END_SRC
 
-*** =<manager-state>= (Singleton =*manager*=)
-The root object that holds the global display and manager state. It contains lists of all =outputs=, =seats=, and =windows=. It also holds global configuration options such as colors, borders, gaps, input timeouts, and the current mode. It manages the auto-incrementing IDs for creating new entities.
+* Core Subsystems
 
-*** =<output>=
-Represents a single logical screen or monitor (akin to an Emacs frame or a StumpWM screen/head). It has coordinates (=x=, =y=) and dimensions (=width=, =height=). It tracks its own list of =workspaces=, remembering which workspace is currently active and which was previously active.
+** Hooks
 
-*** =<seat>=
-A seat bundles together the input devices (keyboard, mouse, touch) for a user. It keeps track of the currently focused window (=window-focused=) and the window the pointer is currently over (=window-entered=).
+Of course ~gliver~ being written in guile scheme, it relies heavily on hooks for events. The hooks have naming convention that tells users whether they should hook into it or not.
 
-*** =<workspace>=
-Similar to a virtual desktop (or an Emacs tab/StumpWM group). A workspace belongs to an =output= and has a specific =layout= (e.g., tiled). It holds a collection of =containers= and tracks the currently focused container.
+- =%internal-hooks=: low-level Wayland/River callbacks dispatched by [[file:../gliver/river/][gliver/river/]] modules and consumed by [[file:../gliver/core/][gliver/core/]] modules.
 
-*** =<container>=
-A physical slot or partition on the screen where a list of windows is displayed (similar to an Emacs window or StumpWM container). It has spatial dimensions and coordinates, belongs to a =workspace=, and manages a list of =windows=, keeping track of the active window within itself.
+- =*public-hooks*=: high-level events consumed by =contrib= and user configurations.
 
-*** =<window>=
-Represents a single application buffer or window (like a terminal, browser, etc.). It holds extensive state about the application surface, including its title, app-id, dimensions, floating/fullscreen/maximized states, presentation hints, and corresponding Wayland proxies (including node and decoration proxies). A window is always assigned to a =container=.
+Private hooks shouldn't be used by users typically, as the hooks they need will be public and exposed by ~core~ in a much more readable format. For example: low-level may return what is called a window proxy (pointer), ~core~ will return the window record which much easier to deal with.
 
+** Configuration Variables
+
+Similar to ~Emacs~, behavior should be configurable with variables as much as possible so users can tweak their setup to match their expectations without so much tinkering. Variables also can ~inherit~ their values from parent, which is very useful to implement whenever building your own customization. For example, if you're building a ~UI~ component, you should probably define your own font, color, etc. However, if you inherit the global ones by default, users will not have to update all font variables to change their font, they will only need to change parent instead.
+
+#+BEGIN_SRC scheme
+(define-var *statusbar-font* #:inherit *theme-font*
+            "Font family string used inside the statusbar.")
+#+END_SRC
+
+** TODO Interactive Commands
+
+* Getting Started
+
+** Hints:
+
+- The best way to start hacking ~gliver~ is to go over the ~gliver/core~ directory with the architecture explained in mind.
+
+- You may also check the ~contrib~ directory, there are so many changes that can be implemented there and you can start writing you own modules, happy to see PRs!
+
+- You probably don't want to go over the ~gliver/wayland~ directory at all, it's auto generated and won't be used unless you want to develop something ~gliver/river~.
+
+- You probably will want to check ~gliver/river~ at some point to see the available functions to use and what's exposed, you probably won't need to edit the files in this directory as they are considered almost complete (unless there are bugs to fix).
+
+- You probably will want to check ~gliver/deps~ at some point to see available available functions to use and what's exposed. You will probably not want to edit these unless you know the libraries and have experience with ~ffi~. These dependencies are libraries that I will appreciate if someone can complete, document, and package them as guile modules. ~Gliver~ will delete those dependencies that have better guile libraries to do the job.
+
+** Documentation:
+
+Each file should be documented enough to let you know what it handles and it's purpose, example from [[file:../gliver/core/output.scm][gliver/core/output.scm]]
+
+#+BEGIN_SRC scheme
+;;; gliver/core/output.scm --- Output management for Gliver
+;;;
+;;; Copyright (C) 2026 Gliver Contributors
+;;; SPDX-License-Identifier: GPL-3.0-or-later
+;;;
+;;; This module manages physical screen outputs in Gliver.
+;;; It handles:
+;;;  - Adding, removing, and switching active outputs
+;;;  - Tracking geometry, position offsets, and usable area changes
+;;;  - Configuring presentation modes (vsync / async)
+#+END_SRC
+
+Defined variables will have details that explain their purpose as well
+
+#+BEGIN_SRC scheme
+(define-var *detached-output-workspaces* (make-hash-table)
+            "Hash table storing detached workspaces and output
+state for disconnected outputs. Key is output wl-name
+and value is a list of workspaces and output state.")
+#+END_SRC
+
+Defined functions are also as well documented. There is a convention in docstrings that must be followed, all parameters must be documented with their types in addition to the returned variable. This will be further explored in the future in [[file:code-style.org][doc/code-style.org]].
+
+#+BEGIN_SRC scheme
+(define* (container-add! container #:key (focus #t))
+  "Register CONTAINER in its parent workspace's container list.
+Parameters: (CONTAINER [#:focus #t])
+  - CONTAINER: <container> record to register.
+  - FOCUS: Boolean, whether to focus CONTAINER (default #t)."
+  (and-let* ((workspace (container-workspace container)))
+    (log-debug "Adding container ~a to " container)
+    ;; add the container to the back referenced workspace containers
+    (%workspace-containers-set! workspace
+                                (append (workspace-containers workspace) (list container)))
+    ;; focus the container if no container is currently focused
+    ;; or if configuration is set to focus new container
+    (when (and focus
+               (or *container-focus-new?*
+                   (not (workspace-container-current workspace))))
+      (container-focus! container))
+    (gliver-hook-run! *container-created-hook* container)))
+#+END_SRC
+
+** Emacs User?
+make ~define-command~ and ~define-var~ look good!
+
+#+BEGIN_SRC elisp
+  (put 'define-command 'scheme-indent-function 1)
+  (put 'define-var 'scheme-indent-function 1)
+  (font-lock-add-keywords 'scheme-mode
+                          '(("(\\(define-command\\)\\>\\s-*(?\\([^ \t\n)]+\\)"
+                             (1 font-lock-keyword-face)
+                             (2 font-lock-function-name-face nil t))))
+  (font-lock-add-keywords 'scheme-mode
+                          '(("(\\(define-var\\)\\>\\s-*(?\\([^ \t\n)]+\\)"
+                             (1 font-lock-keyword-face)
+                             (2 font-lock-function-name-face nil t))))
+#+END_SRC
