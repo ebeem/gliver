@@ -1,5 +1,6 @@
 * Roadmap
 ** v 0.0.4
+
 *** DONE replace default hook modifier in manager.scm with setter functions
 default record setter should be private, another public one should be created to customize the behavior. It's also a good idea to call all hooks needed in setters rather than relying on user to run them. Add an optional parameter to disable hook call.
 
@@ -165,6 +166,7 @@ focused window remain the previous one, maybe a missing dirty manage sequence?
 to keep track of what references still exist and ensure that they are all cleared up
 
 ** v0.0.5
+
 *** DONE default terminal/palette should be auto detected at initialization
 also default font, maybe notify if no nerd fallback font is found?
 
@@ -179,22 +181,32 @@ investigate, is it a problem with the module or with the polling process?
 *** TODO investigate river memory leaks
 I am not sure if this is with gliver or river, but it seems to me that there are some memory leaks. gliver itself seems to destroy all created objects and its ram usage remains flat, river on the other hand keeps allocating more ram. what gliver has to ensure is proper destroy calls from the river protocol whenever needed which seems to be already implemented in all protocols but there maybe something that I missed.
 
+*** TODO investigate river keyboard layout reset
+
 *** DONE refactor gleui components
 
 *** DONE enable variable inheritance
 
+*** TODO implement libinput and input protocols
+allow more configuration parameters for input devices
+
 ** v0.0.7
+
 *** TODO implement #:interactive key in commands
 
 *** TODO make palette commands more interactive
 
+*** TODO implement container resizing
+
 ** v0.0.8
+
 *** TODO maybe improve automatic layout
 the implementation used to check for specific events like window creation and apply only needed changes to the layout. It's much easier to just reload the whole layout on some specific events needed by the layout. Check performance difference and change the logic accordingly. If there is no huge impact in performance keep current approach because it's much easier to read and maintain.
 
 *** TODO introduce scrolling layout
 
 ** v0.0.9
+
 *** TODO add variable to allow navigating containers to navigate window in container
 when navigating container right/left and there are windows in that direction under the current container, move to them first.
 This variable should also reflect on moving window to right/left container, or maybe introduce another variable for more flexibility
@@ -203,6 +215,7 @@ This variable should also reflect on moving window to right/left container, or m
 was developed long time ago and I don't think it's working anymore
 
 ** v0.1.0
+
 *** TODO keep windows settings when starting gliver
 after restarting, all windows will move to the default output and container.
 an error also is observed in logs
