@@ -40,6 +40,7 @@
             seat-on-op-release
             seat-on-pointer-position
             seat-on-window-destroyed
+            seat-on-session-unlocked
 ))
 
 (define-var *seat-focus-on-mouse-enter* #f
@@ -288,6 +289,24 @@ Parameters: (WINDOW CONTAINER WORKSPACE)
        (%seat-window-entered-set! seat #f)))
    (manager-seats *manager*)))
 
+(define (seat-on-session-unlocked data proxy-manager)
+  "Invoked when the River session is unlocked.
+Force-refocuses each seat's focused window.
+River clears focus after a session is locked, so it must be recovered.
+Parameters: (DATA PROXY-MANAGER)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-MANAGER: Pointer to river_window_manager_v1 proxy."
+  (define (%live-window w)
+    (and (window? w)
+         (not (window-destroyed? w)) w))
+  (for-each
+   (lambda (seat)
+     ;; for each seat, focus its last window-focused or current window
+     (and-let* ((target (or (%live-window (seat-window-focused seat))
+                            (%live-window (window-current)))))
+       (seat-wm-window-focus seat target #:force #t)))
+   (manager-seats *manager*)))
+
 (gliver-hook-add! %seat-created-hook 'seat-on-seat 0)
 (gliver-hook-add! %seat-removed-hook 'seat-on-removed 0)
 (gliver-hook-add! %seat-object-id-changed-hook 'seat-on-wl-seat 0)
@@ -298,4 +317,5 @@ Parameters: (WINDOW CONTAINER WORKSPACE)
 (gliver-hook-add! %seat-op-delta-changed-hook 'seat-on-op-delta 0)
 (gliver-hook-add! %seat-op-released-hook 'seat-on-op-release 0)
 (gliver-hook-add! %seat-pointer-position-changed-hook 'seat-on-pointer-position 0)
+(gliver-hook-add! %manager-session-unlocked-hook 'seat-on-session-unlocked 0)
 (gliver-hook-add! *window-destroyed-hook* 'seat-on-window-destroyed 0)

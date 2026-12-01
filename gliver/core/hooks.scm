@@ -397,14 +397,18 @@ Parameters: None.")
 Parameters: None.")
 
 (define-var %manager-session-unlocked-hook
-  (make-gliver-hook '%manager-session-unlocked 0)
+  (make-gliver-hook '%manager-session-unlocked 2)
   "Invoked when the River session is unlocked.
-Parameters: None.")
+Parameters (DATA PROXY-MANAGER):
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-MANAGER: Pointer to river_window_manager_v1 proxy.")
 
 (define-var %manager-session-locked-hook
-  (make-gliver-hook '%manager-session-locked 0)
+  (make-gliver-hook '%manager-session-locked 2)
   "Invoked when the River session is locked.
-Parameters: None.")
+Parameters (DATA PROXY-MANAGER):
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-MANAGER: Pointer to river_window_manager_v1 proxy.")
 
 (define-var %window-created-hook
   (make-gliver-hook '%window-created 3)
