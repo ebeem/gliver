@@ -6,6 +6,7 @@
 (define-module (gliver contrib ui gleui statusbar modules weather)
   #:use-module (ice-9 format)
   #:use-module (ice-9 threads)
+  #:use-module (web uri)
   #:use-module (gliver core config)
   #:use-module (gliver core logs)
   #:use-module (gliver contrib ui gleui statusbar state)
@@ -15,16 +16,18 @@
 			make-module-weather
 ))
 
-(define (%build-weather-url city weather-format)
-  (if (> (string-length city) 0)
-      (format #f "wttr.in/~a?format=~a" city weather-format)
-      (format #f "wttr.in/?format=~a" weather-format)))
+(define (%build-weather-url city weather-format language)
+  (let ((language-parameter (if (> (string-length language) 0)
+                              (string-append "&lang=" language)
+                              "")))
+    (format #f "wttr.in/~a?format=~a~a" (uri-encode city) weather-format language-parameter)))
 
 (define* (make-module-weather #:key
                               (id 'weather)
                               (section 'center)
                               (interval 900)  ; 15 minutes
                               (city "")       ; "" for auto-detect or "Paris"
+                              (language "")   ; "" for not providing the language query or "fr"
                               (weather-format "%c+%t")
                               (bg-color *statusbar-bg-color*)
                               (fg-color *theme-fg-main*)
@@ -53,7 +56,7 @@ Fetches data in a background thread so the Wayland main loop never freezes."
        (let ((next-text #f))
          (catch #t
            (lambda ()
-             (let* ((url (%build-weather-url city weather-format))
+             (let* ((url (%build-weather-url city weather-format language))
                     (cmd (format #f "curl -s --max-time 4 ~s" url))
                     (res (statusbar-execute-shell-command cmd)))
                (with-mutex %weather-mutex
