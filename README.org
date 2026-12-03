@@ -2,6 +2,8 @@
 #+STARTUP: inlineimages
 
 * The Gliver Window Manager
+#+ATTR_HTML: :width 250
+[[./assets/gliver-logo-light.svg]]
 
 ~Gliver~ brings the keyboard-driven, manual-tiling workflow of ~StumpWM~ to ~Wayland~, using ~River~ as the compositor backend and ~GNU Guile Scheme~ as the extension language. It attempts to be highly customizable while relying entirely on the keyboard for input.
 
