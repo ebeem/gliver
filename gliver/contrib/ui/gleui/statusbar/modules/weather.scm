@@ -16,11 +16,14 @@
 			make-module-weather
 ))
 
-(define (%build-weather-url city weather-format language)
+(define (%build-weather-url city weather-format language emoji)
   (let ((language-parameter (if (> (string-length language) 0)
                               (string-append "&lang=" language)
-                              "")))
-    (format #f "wttr.in/~a?format=~a~a" (uri-encode city) weather-format language-parameter)))
+                              ""))
+        (emoji-parameter (if (> (string-length emoji) 0)
+                           (string-append "&emoji=" emoji)
+                           "")))
+    (format #f "wttr.in/~a?format=~a~a~a" (uri-encode city) weather-format language-parameter emoji-parameter)))
 
 (define* (make-module-weather #:key
                               (id 'weather)
@@ -28,6 +31,7 @@
                               (interval 900)  ; 15 minutes
                               (city "")       ; "" for auto-detect or "Paris"
                               (language "")   ; "" for not providing the language query or "fr"
+                              (emoji "nerd")  ; "" for not providing the emoji query or "nerd"
                               (weather-format "%c+%t")
                               (bg-color *statusbar-bg-color*)
                               (fg-color *theme-fg-main*)
@@ -56,7 +60,7 @@ Fetches data in a background thread so the Wayland main loop never freezes."
        (let ((next-text #f))
          (catch #t
            (lambda ()
-             (let* ((url (%build-weather-url city weather-format language))
+             (let* ((url (%build-weather-url city weather-format language emoji))
                     (cmd (format #f "curl -s --max-time 4 ~s" url))
                     (res (statusbar-execute-shell-command cmd)))
                (with-mutex %weather-mutex
