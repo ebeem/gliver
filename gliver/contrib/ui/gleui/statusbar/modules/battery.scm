@@ -5,6 +5,8 @@
 
 (define-module (gliver contrib ui gleui statusbar modules battery)
   #:use-module (ice-9 format)
+  #:use-module (ice-9 ftw)
+  #:use-module (ice-9 match)
   #:use-module (ice-9 rdelim)
   #:use-module (srfi srfi-1)
   #:use-module (gliver core config)
@@ -15,10 +17,28 @@
 ))
 
 (define (%find-battery-dir)
-  (find file-exists?
-        '("/sys/class/power_supply/BAT0"
-          "/sys/class/power_supply/BAT1"
-          "/sys/class/power_supply/BAT2")))
+  (define prefix "/sys/class/power_supply/")
+
+  (define device-dirs
+    (match (file-system-tree prefix)
+      ((parent stat (devices _)...)
+       (map (lambda (device) (string-append prefix device))
+            devices))))
+
+  (define (content=? file content)
+    (call-with-input-file file
+      (lambda (port)
+        (string=? (read-line port) content))))
+
+  (define (battery-dir? dir)
+    (let ((type-file (string-append dir "/type"))
+          (scope-file (string-append dir "/scope")))
+      (and (file-exists? type-file)
+           (content=? type-file "Battery")
+           (or (not (file-exists? scope-file))
+               (content=? scope-file "System")))))
+
+  (find battery-dir? device-dirs))
 
 (define (%battery-icon cap charging?)
   "Returns battery icon based on capacity CAP."
