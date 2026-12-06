@@ -151,13 +151,6 @@ Returns #t if state was restored, #f otherwise."
       (when saved-uw (%output-usable-width-set! out saved-uw))
       (when saved-uh (%output-usable-height-set! out saved-uh))
 
-      ;; clean up any empty initial placeholder workspace created during output-add!
-      (for-each
-       (lambda (ws)
-         (when (null? (workspace-windows ws))
-           (workspace-remove! ws)))
-       initial-ws)
-
       ;; re-link restored workspaces to this output (in case it was changed)
       (for-each
        (lambda (ws)
@@ -166,8 +159,6 @@ Returns #t if state was restored, #f otherwise."
 
       ;; set output workspaces to the new ones
       (%output-workspaces-set! out workspaces)
-      ;; restore previous focused workspace
-      (%output-workspace-previous-set! out prev-ws)
       ;; focus the previously focused workspace (fallback to first)
       (and-let* ((target-ws (or current-ws
                                 (and (pair? workspaces)
@@ -175,6 +166,15 @@ Returns #t if state was restored, #f otherwise."
         (workspace-focus! target-ws
                           #:focus-child #t
                           #:focus-parent #t))
+      ;; restore previous focused workspace
+      (%output-workspace-previous-set! out prev-ws)
+
+      ;; clean up any empty initial placeholder workspace created during output-add!
+      (for-each
+       (lambda (ws)
+         (when (null? (workspace-windows ws))
+           (workspace-remove! ws #:t-workspace (output-workspace-current out))))
+       initial-ws)
       (when saved-wp
         (output-wallpaper-set! out saved-wp))
       (when saved-bar
