@@ -48,7 +48,7 @@ Parameters: (PHASE)
      ;; if XDG_CURRENT_DESKTOP is empty in environment variables
      ;; set it to "gliver:river:wlr" (fallback gliver -> river -> wlr)
      ((or (not current-desktop) (string-null? current-desktop))
-      (setenv "XDG_CURRENT_DESKTOP" "gliver:river:wlr"))
+      (setenv "XDG_CURRENT_DESKTOP" "gliver:river:wlr:wlroots"))
      ;; if it's set to something else that doesn't contain wlr
      ;; leave it but warn user
      ((not (member "wlr" (string-split current-desktop #\:)))
