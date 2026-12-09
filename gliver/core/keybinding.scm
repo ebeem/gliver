@@ -327,7 +327,7 @@ Parameters: None."
   "Request a keybinding sync during the next compositor manage sequence.
 Parameters: None."
   ;; sync keybindings in manage sequence
-  (with-manage-sequence #:dirty #t
+  (with-manage-sequence #:dirty? #t
    (log-info "Performing keybinding sync...")
    (keybinding-sync-all!))
 
