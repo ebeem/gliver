@@ -238,7 +238,14 @@ Parameters: (DATA PROXY-KEYBOARD PROXY-DEVICE)
     ;; set repeat rate and delay
     (input-device-set-repeat-info proxy-device
                                   *keyboard-repeat-rate*
-                                  *keyboard-repeat-delay*)))
+                                  *keyboard-repeat-delay*)
+    ;; update devices repeat rate and delay in state
+    (let ((input-device (find (lambda (device)
+                                (equal? (input-device-proxy device) proxy-device))
+                              *input-device-states*)))
+      (when input-device
+        (input-device-repeat-rate-set! input-device *keyboard-repeat-rate*)
+        (input-device-repeat-delay-set! input-device *keyboard-repeat-delay*)))))
 
 (define (keyboard-on-layout data proxy-keyboard index name)
   "Invoked when active layout on river_xkb_keyboard_v1 changes.

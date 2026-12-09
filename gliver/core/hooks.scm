@@ -192,6 +192,66 @@
             %input-device-removed-hook
             %input-device-type-hook
             %input-device-name-hook
+            %libinput-config-finished-hook
+            %libinput-config-device-created-hook
+            %libinput-result-success-hook
+            %libinput-result-unsupported-hook
+            %libinput-result-invalid-hook
+            %libinput-device-removed-hook
+            %libinput-device-input-device-hook
+            %libinput-device-send-events-support-hook
+            %libinput-device-send-events-default-hook
+            %libinput-device-send-events-current-hook
+            %libinput-device-tap-support-hook
+            %libinput-device-tap-default-hook
+            %libinput-device-tap-current-hook
+            %libinput-device-tap-button-map-default-hook
+            %libinput-device-tap-button-map-current-hook
+            %libinput-device-drag-default-hook
+            %libinput-device-drag-current-hook
+            %libinput-device-drag-lock-default-hook
+            %libinput-device-drag-lock-current-hook
+            %libinput-device-three-finger-drag-support-hook
+            %libinput-device-three-finger-drag-default-hook
+            %libinput-device-three-finger-drag-current-hook
+            %libinput-device-calibration-matrix-support-hook
+            %libinput-device-calibration-matrix-default-hook
+            %libinput-device-calibration-matrix-current-hook
+            %libinput-device-accel-profiles-support-hook
+            %libinput-device-accel-profile-default-hook
+            %libinput-device-accel-profile-current-hook
+            %libinput-device-accel-speed-default-hook
+            %libinput-device-accel-speed-current-hook
+            %libinput-device-natural-scroll-support-hook
+            %libinput-device-natural-scroll-default-hook
+            %libinput-device-natural-scroll-current-hook
+            %libinput-device-left-handed-support-hook
+            %libinput-device-left-handed-default-hook
+            %libinput-device-left-handed-current-hook
+            %libinput-device-click-method-support-hook
+            %libinput-device-click-method-default-hook
+            %libinput-device-click-method-current-hook
+            %libinput-device-clickfinger-button-map-default-hook
+            %libinput-device-clickfinger-button-map-current-hook
+            %libinput-device-middle-emulation-support-hook
+            %libinput-device-middle-emulation-default-hook
+            %libinput-device-middle-emulation-current-hook
+            %libinput-device-scroll-method-support-hook
+            %libinput-device-scroll-method-default-hook
+            %libinput-device-scroll-method-current-hook
+            %libinput-device-scroll-button-default-hook
+            %libinput-device-scroll-button-current-hook
+            %libinput-device-scroll-button-lock-default-hook
+            %libinput-device-scroll-button-lock-current-hook
+            %libinput-device-dwt-support-hook
+            %libinput-device-dwt-default-hook
+            %libinput-device-dwt-current-hook
+            %libinput-device-dwtp-support-hook
+            %libinput-device-dwtp-default-hook
+            %libinput-device-dwtp-current-hook
+            %libinput-device-rotation-support-hook
+            %libinput-device-rotation-default-hook
+            %libinput-device-rotation-current-hook
             %wlr-layer-surface-configure-hook
             %wlr-layer-surface-closed-hook
             %fractional-scale-preferred-scale-hook
@@ -1464,6 +1524,481 @@ Parameters: (DATA PROXY-DEVICE NAME)
   - DATA: Pointer to user context (unused, null in Gliver).
   - PROXY-DEVICE: Pointer to river_input_device_v1 proxy.
   - NAME: String device name.")
+
+(define-var %libinput-config-finished-hook
+  (make-gliver-hook '%libinput-config-finished-hook 2)
+  "Invoked when compositor has finished sending events for river_libinput_config_v1.
+Parameters: (DATA PROXY-CONFIG)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-CONFIG: Pointer to river_libinput_config_v1 proxy.")
+
+(define-var %libinput-config-device-created-hook
+  (make-gliver-hook '%libinput-config-device-created-hook 3)
+  "Invoked when a new river_libinput_device_v1 is advertised.
+Parameters: (DATA PROXY-CONFIG PROXY-DEVICE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-CONFIG: Pointer to river_libinput_config_v1 proxy.
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.")
+
+(define-var %libinput-result-success-hook
+  (make-gliver-hook '%libinput-result-success-hook 2)
+  "Invoked when a libinput configuration request succeeds.
+Parameters: (DATA PROXY-RESULT)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-RESULT: Pointer to river_libinput_result_v1 proxy.")
+
+(define-var %libinput-result-unsupported-hook
+  (make-gliver-hook '%libinput-result-unsupported-hook 2)
+  "Invoked when a libinput configuration request is unsupported by the device.
+Parameters: (DATA PROXY-RESULT)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-RESULT: Pointer to river_libinput_result_v1 proxy.")
+
+(define-var %libinput-result-invalid-hook
+  (make-gliver-hook '%libinput-result-invalid-hook 2)
+  "Invoked when a libinput configuration request is invalid.
+Parameters: (DATA PROXY-RESULT)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-RESULT: Pointer to river_libinput_result_v1 proxy.")
+
+(define-var %libinput-device-removed-hook
+  (make-gliver-hook '%libinput-device-removed-hook 2)
+  "Invoked when river_libinput_device_v1 is removed from compositor.
+Parameters: (DATA PROXY-DEVICE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.")
+
+(define-var %libinput-device-input-device-hook
+  (make-gliver-hook '%libinput-device-input-device-hook 3)
+  "Invoked when river_libinput_device_v1 is associated with a river_input_device_v1.
+Parameters: (DATA PROXY-DEVICE PROXY-INPUT-DEVICE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - PROXY-INPUT-DEVICE: Pointer to river_input_device_v1 proxy.")
+
+(define-var %libinput-device-send-events-support-hook
+  (make-gliver-hook '%libinput-device-send-events-support-hook 3)
+  "Invoked when supported send-events modes are advertised for river_libinput_device_v1.
+Parameters: (DATA PROXY-DEVICE MODES)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - MODES: Integer bitmask of send_events_modes.")
+
+(define-var %libinput-device-send-events-default-hook
+  (make-gliver-hook '%libinput-device-send-events-default-hook 3)
+  "Invoked when default send-events mode is advertised for river_libinput_device_v1.
+Parameters: (DATA PROXY-DEVICE MODE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - MODE: Integer send_events_modes enum.")
+
+(define-var %libinput-device-send-events-current-hook
+  (make-gliver-hook '%libinput-device-send-events-current-hook 3)
+  "Invoked when current send-events mode changes for river_libinput_device_v1.
+Parameters: (DATA PROXY-DEVICE MODE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - MODE: Integer send_events_modes enum.")
+
+(define-var %libinput-device-tap-support-hook
+  (make-gliver-hook '%libinput-device-tap-support-hook 3)
+  "Invoked when tap-to-click/drag finger count support is advertised.
+Parameters: (DATA PROXY-DEVICE FINGER-COUNT)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - FINGER-COUNT: Integer supported finger count (0 if unsupported).")
+
+(define-var %libinput-device-tap-default-hook
+  (make-gliver-hook '%libinput-device-tap-default-hook 3)
+  "Invoked when default tap-to-click state is advertised.
+Parameters: (DATA PROXY-DEVICE STATE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - STATE: Integer tap_state enum.")
+
+(define-var %libinput-device-tap-current-hook
+  (make-gliver-hook '%libinput-device-tap-current-hook 3)
+  "Invoked when current tap-to-click state changes.
+Parameters: (DATA PROXY-DEVICE STATE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - STATE: Integer tap_state enum.")
+
+(define-var %libinput-device-tap-button-map-default-hook
+  (make-gliver-hook '%libinput-device-tap-button-map-default-hook 3)
+  "Invoked when default tap-to-click button map is advertised.
+Parameters: (DATA PROXY-DEVICE BUTTON-MAP)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - BUTTON-MAP: Integer tap_button_map enum.")
+
+(define-var %libinput-device-tap-button-map-current-hook
+  (make-gliver-hook '%libinput-device-tap-button-map-current-hook 3)
+  "Invoked when current tap-to-click button map changes.
+Parameters: (DATA PROXY-DEVICE BUTTON-MAP)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - BUTTON-MAP: Integer tap_button_map enum.")
+
+(define-var %libinput-device-drag-default-hook
+  (make-gliver-hook '%libinput-device-drag-default-hook 3)
+  "Invoked when default tap-and-drag state is advertised.
+Parameters: (DATA PROXY-DEVICE STATE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - STATE: Integer drag_state enum.")
+
+(define-var %libinput-device-drag-current-hook
+  (make-gliver-hook '%libinput-device-drag-current-hook 3)
+  "Invoked when current tap-and-drag state changes.
+Parameters: (DATA PROXY-DEVICE STATE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - STATE: Integer drag_state enum.")
+
+(define-var %libinput-device-drag-lock-default-hook
+  (make-gliver-hook '%libinput-device-drag-lock-default-hook 3)
+  "Invoked when default drag lock state is advertised.
+Parameters: (DATA PROXY-DEVICE STATE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - STATE: Integer drag_lock_state enum.")
+
+(define-var %libinput-device-drag-lock-current-hook
+  (make-gliver-hook '%libinput-device-drag-lock-current-hook 3)
+  "Invoked when current drag lock state changes.
+Parameters: (DATA PROXY-DEVICE STATE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - STATE: Integer drag_lock_state enum.")
+
+(define-var %libinput-device-three-finger-drag-support-hook
+  (make-gliver-hook '%libinput-device-three-finger-drag-support-hook 3)
+  "Invoked when drag finger count support is advertised.
+Parameters: (DATA PROXY-DEVICE FINGER-COUNT)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - FINGER-COUNT: Integer supported finger count (< 3 if unsupported).")
+
+(define-var %libinput-device-three-finger-drag-default-hook
+  (make-gliver-hook '%libinput-device-three-finger-drag-default-hook 3)
+  "Invoked when default drag figner state is advertised.
+Parameters: (DATA PROXY-DEVICE STATE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - STATE: Integer three_finger_drag_state enum.")
+
+(define-var %libinput-device-three-finger-drag-current-hook
+  (make-gliver-hook '%libinput-device-three-finger-drag-current-hook 3)
+  "Invoked when current drag finger state changes.
+Parameters: (DATA PROXY-DEVICE STATE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - STATE: Integer three_finger_drag_state enum.")
+
+(define-var %libinput-device-calibration-matrix-support-hook
+  (make-gliver-hook '%libinput-device-calibration-matrix-support-hook 3)
+  "Invoked when calibration matrix support is advertised.
+Parameters: (DATA PROXY-DEVICE SUPPORTED?)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - SUPPORTED?: Boolean, #t if supported, #f otherwise.")
+
+(define-var %libinput-device-calibration-matrix-default-hook
+  (make-gliver-hook '%libinput-device-calibration-matrix-default-hook 3)
+  "Invoked when default calibration matrix is advertised.
+Parameters: (DATA PROXY-DEVICE MATRIX)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - MATRIX: List of 6 float values.")
+
+(define-var %libinput-device-calibration-matrix-current-hook
+  (make-gliver-hook '%libinput-device-calibration-matrix-current-hook 3)
+  "Invoked when current calibration matrix changes.
+Parameters: (DATA PROXY-DEVICE MATRIX)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - MATRIX: List of 6 float values.")
+
+(define-var %libinput-device-accel-profiles-support-hook
+  (make-gliver-hook '%libinput-device-accel-profiles-support-hook 3)
+  "Invoked when supported acceleration profiles bitmask is advertised.
+Parameters: (DATA PROXY-DEVICE PROFILES)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - PROFILES: Integer bitmask of accel_profiles.")
+
+(define-var %libinput-device-accel-profile-default-hook
+  (make-gliver-hook '%libinput-device-accel-profile-default-hook 3)
+  "Invoked when default acceleration profile is advertised.
+Parameters: (DATA PROXY-DEVICE PROFILE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - PROFILE: Integer accel_profile enum.")
+
+(define-var %libinput-device-accel-profile-current-hook
+  (make-gliver-hook '%libinput-device-accel-profile-current-hook 3)
+  "Invoked when current acceleration profile changes.
+Parameters: (DATA PROXY-DEVICE PROFILE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - PROFILE: Integer accel_profile enum.")
+
+(define-var %libinput-device-accel-speed-default-hook
+  (make-gliver-hook '%libinput-device-accel-speed-default-hook 3)
+  "Invoked when default acceleration speed is advertised.
+Parameters: (DATA PROXY-DEVICE SPEED)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - SPEED: Float acceleration speed in [-1, 1] or #f.")
+
+(define-var %libinput-device-accel-speed-current-hook
+  (make-gliver-hook '%libinput-device-accel-speed-current-hook 3)
+  "Invoked when current acceleration speed changes.
+Parameters: (DATA PROXY-DEVICE SPEED)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - SPEED: Float acceleration speed in [-1, 1] or #f.")
+
+(define-var %libinput-device-natural-scroll-support-hook
+  (make-gliver-hook '%libinput-device-natural-scroll-support-hook 3)
+  "Invoked when natural scroll support is advertised.
+Parameters: (DATA PROXY-DEVICE SUPPORTED?)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - SUPPORTED?: Boolean, #t if supported, #f otherwise.")
+
+(define-var %libinput-device-natural-scroll-default-hook
+  (make-gliver-hook '%libinput-device-natural-scroll-default-hook 3)
+  "Invoked when default natural scroll state is advertised.
+Parameters: (DATA PROXY-DEVICE STATE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - STATE: Integer natural_scroll_state enum.")
+
+(define-var %libinput-device-natural-scroll-current-hook
+  (make-gliver-hook '%libinput-device-natural-scroll-current-hook 3)
+  "Invoked when current natural scroll state changes.
+Parameters: (DATA PROXY-DEVICE STATE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - STATE: Integer natural_scroll_state enum.")
+
+(define-var %libinput-device-left-handed-support-hook
+  (make-gliver-hook '%libinput-device-left-handed-support-hook 3)
+  "Invoked when left-handed mode support is advertised.
+Parameters: (DATA PROXY-DEVICE SUPPORTED?)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - SUPPORTED?: Boolean, #t if supported, #f otherwise.")
+
+(define-var %libinput-device-left-handed-default-hook
+  (make-gliver-hook '%libinput-device-left-handed-default-hook 3)
+  "Invoked when default left-handed mode state is advertised.
+Parameters: (DATA PROXY-DEVICE STATE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - STATE: Integer left_handed_state enum.")
+
+(define-var %libinput-device-left-handed-current-hook
+  (make-gliver-hook '%libinput-device-left-handed-current-hook 3)
+  "Invoked when current left-handed mode state changes.
+Parameters: (DATA PROXY-DEVICE STATE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - STATE: Integer left_handed_state enum.")
+
+(define-var %libinput-device-click-method-support-hook
+  (make-gliver-hook '%libinput-device-click-method-support-hook 3)
+  "Invoked when supported click methods bitmask is advertised.
+Parameters: (DATA PROXY-DEVICE METHODS)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - METHODS: Integer bitmask of click_methods.")
+
+(define-var %libinput-device-click-method-default-hook
+  (make-gliver-hook '%libinput-device-click-method-default-hook 3)
+  "Invoked when default click method is advertised.
+Parameters: (DATA PROXY-DEVICE METHOD)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - METHOD: Integer click_method enum.")
+
+(define-var %libinput-device-click-method-current-hook
+  (make-gliver-hook '%libinput-device-click-method-current-hook 3)
+  "Invoked when current click method changes.
+Parameters: (DATA PROXY-DEVICE METHOD)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - METHOD: Integer click_method enum.")
+
+(define-var %libinput-device-clickfinger-button-map-default-hook
+  (make-gliver-hook '%libinput-device-clickfinger-button-map-default-hook 3)
+  "Invoked when default clickfinger button map is advertised.
+Parameters: (DATA PROXY-DEVICE BUTTON-MAP)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - BUTTON-MAP: Integer clickfinger_button_map enum.")
+
+(define-var %libinput-device-clickfinger-button-map-current-hook
+  (make-gliver-hook '%libinput-device-clickfinger-button-map-current-hook 3)
+  "Invoked when current clickfinger button map changes.
+Parameters: (DATA PROXY-DEVICE BUTTON-MAP)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - BUTTON-MAP: Integer clickfinger_button_map enum.")
+
+(define-var %libinput-device-middle-emulation-support-hook
+  (make-gliver-hook '%libinput-device-middle-emulation-support-hook 3)
+  "Invoked when middle mouse button emulation support is advertised.
+Parameters: (DATA PROXY-DEVICE SUPPORTED?)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - SUPPORTED?: Boolean, #t if supported, #f otherwise.")
+
+(define-var %libinput-device-middle-emulation-default-hook
+  (make-gliver-hook '%libinput-device-middle-emulation-default-hook 3)
+  "Invoked when default middle mouse button emulation state is advertised.
+Parameters: (DATA PROXY-DEVICE STATE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - STATE: Integer middle_emulation_state enum.")
+
+(define-var %libinput-device-middle-emulation-current-hook
+  (make-gliver-hook '%libinput-device-middle-emulation-current-hook 3)
+  "Invoked when current middle mouse button emulation state changes.
+Parameters: (DATA PROXY-DEVICE STATE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - STATE: Integer middle_emulation_state enum.")
+
+(define-var %libinput-device-scroll-method-support-hook
+  (make-gliver-hook '%libinput-device-scroll-method-support-hook 3)
+  "Invoked when supported scroll methods bitmask is advertised.
+Parameters: (DATA PROXY-DEVICE METHODS)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - METHODS: Integer bitmask of scroll_methods.")
+
+(define-var %libinput-device-scroll-method-default-hook
+  (make-gliver-hook '%libinput-device-scroll-method-default-hook 3)
+  "Invoked when default scroll method is advertised.
+Parameters: (DATA PROXY-DEVICE METHOD)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - METHOD: Integer scroll_method enum.")
+
+(define-var %libinput-device-scroll-method-current-hook
+  (make-gliver-hook '%libinput-device-scroll-method-current-hook 3)
+  "Invoked when current scroll method changes.
+Parameters: (DATA PROXY-DEVICE METHOD)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - METHOD: Integer scroll_method enum.")
+
+(define-var %libinput-device-scroll-button-default-hook
+  (make-gliver-hook '%libinput-device-scroll-button-default-hook 3)
+  "Invoked when default scroll button is advertised.
+Parameters: (DATA PROXY-DEVICE BUTTON)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - BUTTON: Integer Linux evdev button code.")
+
+(define-var %libinput-device-scroll-button-current-hook
+  (make-gliver-hook '%libinput-device-scroll-button-current-hook 3)
+  "Invoked when current scroll button changes.
+Parameters: (DATA PROXY-DEVICE BUTTON)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - BUTTON: Integer Linux evdev button code.")
+
+(define-var %libinput-device-scroll-button-lock-default-hook
+  (make-gliver-hook '%libinput-device-scroll-button-lock-default-hook 3)
+  "Invoked when scroll button lock state is advertised.
+Parameters: (DATA PROXY-DEVICE STATE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - STATE: Integer scroll_button_lock_state enum.")
+
+(define-var %libinput-device-scroll-button-lock-current-hook
+  (make-gliver-hook '%libinput-device-scroll-button-lock-current-hook 3)
+  "Invoked when current scroll button lock state changes.
+Parameters: (DATA PROXY-DEVICE STATE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - STATE: Integer scroll_button_lock_state enum.")
+
+(define-var %libinput-device-dwt-support-hook
+  (make-gliver-hook '%libinput-device-dwt-support-hook 3)
+  "Invoked when disable-while-typing support is advertised.
+Parameters: (DATA PROXY-DEVICE SUPPORTED?)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - SUPPORTED?: Boolean, #t if supported, #f otherwise.")
+
+(define-var %libinput-device-dwt-default-hook
+  (make-gliver-hook '%libinput-device-dwt-default-hook 3)
+  "Invoked when default disable-while-typing state is advertised.
+Parameters: (DATA PROXY-DEVICE STATE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - STATE: Integer dwt_state enum.")
+
+(define-var %libinput-device-dwt-current-hook
+  (make-gliver-hook '%libinput-device-dwt-current-hook 3)
+  "Invoked when current disable-while-typing state changes.
+Parameters: (DATA PROXY-DEVICE STATE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - STATE: Integer dwt_state enum.")
+
+(define-var %libinput-device-dwtp-support-hook
+  (make-gliver-hook '%libinput-device-dwtp-support-hook 3)
+  "Invoked when disable-while-trackpointing support is advertised.
+Parameters: (DATA PROXY-DEVICE SUPPORTED?)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - SUPPORTED?: Boolean, #t if supported, #f otherwise.")
+
+(define-var %libinput-device-dwtp-default-hook
+  (make-gliver-hook '%libinput-device-dwtp-default-hook 3)
+  "Invoked when default disable-while-trackpointing state is advertised.
+Parameters: (DATA PROXY-DEVICE STATE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - STATE: Integer dwtp_state enum.")
+
+(define-var %libinput-device-dwtp-current-hook
+  (make-gliver-hook '%libinput-device-dwtp-current-hook 3)
+  "Invoked when current disable-while-trackpointing state changes.
+Parameters: (DATA PROXY-DEVICE STATE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - STATE: Integer dwtp_state enum.")
+
+(define-var %libinput-device-rotation-support-hook
+  (make-gliver-hook '%libinput-device-rotation-support-hook 3)
+  "Invoked when rotation support is advertised.
+Parameters: (DATA PROXY-DEVICE SUPPORTED?)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - SUPPORTED?: Boolean, #t if supported, #f otherwise.")
+
+(define-var %libinput-device-rotation-default-hook
+  (make-gliver-hook '%libinput-device-rotation-default-hook 3)
+  "Invoked when default rotation angle is advertised.
+Parameters: (DATA PROXY-DEVICE ANGLE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - ANGLE: Integer rotation angle in degrees [0, 360).")
+
+(define-var %libinput-device-rotation-current-hook
+  (make-gliver-hook '%libinput-device-rotation-current-hook 3)
+  "Invoked when current rotation angle changes.
+Parameters: (DATA PROXY-DEVICE ANGLE)
+  - DATA: Pointer to user context (unused, null in Gliver).
+  - PROXY-DEVICE: Pointer to river_libinput_device_v1 proxy.
+  - ANGLE: Integer rotation angle in degrees [0, 360).")
 
 (define-var %wlr-layer-surface-configure-hook
   (make-gliver-hook '%wlr-layer-surface-configure-hook 5)

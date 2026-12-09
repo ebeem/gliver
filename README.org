@@ -213,17 +213,18 @@ Workaround for gtk applications can be [[https://codeberg.org/river/wiki#global-
 
 ** GUI Components & Daemons
 
-| Name                 | Gliver Component                   | Good Alternatives  |
-|----------------------+------------------------------------+--------------------|
-| output configuration | core/output.scm (TODO: incomplete) | wlr-randr, kanashi |
-| input configuration  | core/keybinding.scm                | channel, kwim      |
-| topbar / statusbar   | gleui/statusbar.scm                | waybar, swaybar    |
-| screen locker        | TODO                               | swaylock, waylock  |
-| idle management      | TODO                               | swayidle           |
-| screen capture       | not planned                        | flameshot, grim    |
-| application launcher | gleui/launcher.scm                 | fuzzel, rofi       |
-| notification daemon  | gleui/notifications.scm            | mako, dunst        |
-| wallpaper manager    | river/wallpaper-manager.scm        | swaybg, awww       |
+| Name                      | Gliver Component                   | Good Alternatives  |
+|---------------------------+------------------------------------+--------------------|
+| output configuration      | core/output.scm (TODO: incomplete) | wlr-randr, kanashi |
+| keybindings configuration | core/keybinding.scm                | -                  |
+| input configuration       | core/input.scm                     | channel, kwim      |
+| topbar / statusbar        | gleui/statusbar.scm                | waybar, swaybar    |
+| screen locker             | TODO                               | swaylock, waylock  |
+| idle management           | TODO                               | swayidle           |
+| screen capture            | not planned                        | flameshot, grim    |
+| application launcher      | gleui/launcher.scm                 | fuzzel, rofi       |
+| notification daemon       | gleui/notifications.scm            | mako, dunst        |
+| wallpaper manager         | river/wallpaper-manager.scm        | swaybg, awww       |
 
 #+begin_quote
 Note: output configuration currently lacks features like custom resolution, scale, and position. Such features can be configured via ~wlr-randr~.

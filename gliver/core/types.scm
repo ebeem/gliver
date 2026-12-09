@@ -341,6 +341,32 @@
             keybinding-mode
             keybinding-keymap
             make-keybinding
+            *input-device-states*
+            <input-device-state>
+            %make-input-device-state
+            input-device-state?
+            input-device-proxy
+            input-device-type
+            input-device-type-set!
+            input-device-name
+            input-device-name-set!
+            input-device-scroll-factor
+            input-device-scroll-factor-set!
+            input-device-output
+            input-device-output-set!
+            input-device-rectangle
+            input-device-rectangle-set!
+            input-device-libinput-proxy
+            input-device-libinput-proxy-set!
+            input-device-accel-config
+            input-device-accel-config-set!
+            input-device-libinput-config
+            input-device-libinput-config-set!
+            input-device-repeat-rate
+            input-device-repeat-rate-set!
+            input-device-repeat-delay
+            input-device-repeat-delay-set!
+            make-input-device-state
             manager-print-tree
 ))
 
@@ -1177,6 +1203,49 @@ Returns newly created <key> record."
   "Create a new <keybinding> record."
   (%make-keybinding key action persist mode keymap))
 
+;;; input device state record (<input-device-state>) & global registry
+;;  - proxy: river_input_device_v1 Wayland proxy
+;;  - type: device type symbol ('keyboard, 'pointer, 'touch, 'tablet, or #f)
+;;  - name: device name string (or #f)
+;;  - scroll-factor: configured scroll factor multiplier (or #f)
+;;  - output: mapped <output> record (or #f)
+;;  - rectangle: mapped rectangle list (x y width height) (or #f)
+;;  - libinput-proxy: associated river_libinput_device_v1 Wayland proxy (or #f)
+;;  - accel-config: river_libinput_accel_v1 proxy (or #f)
+;;  - libinput-config: alist of reported libinput properties
+;;  - repeat-rate: configured keyboard repeat rate in repeats/sec (or #f)
+;;  - repeat-delay: configured keyboard repeat delay in milliseconds (or #f)
+(define-var *input-device-states* '()
+            "List of active <input-device-state> instances.")
+
+(define-record-type <input-device-state>
+  (%make-input-device-state proxy type name scroll-factor output rectangle
+                            libinput-proxy accel-config libinput-config
+                            repeat-rate repeat-delay)
+  input-device-state?
+  (proxy           input-device-proxy)
+  (type            input-device-type            input-device-type-set!)
+  (name            input-device-name            input-device-name-set!)
+  (scroll-factor   input-device-scroll-factor   input-device-scroll-factor-set!)
+  (output          input-device-output          input-device-output-set!)
+  (rectangle       input-device-rectangle       input-device-rectangle-set!)
+  (libinput-proxy  input-device-libinput-proxy  input-device-libinput-proxy-set!)
+  (accel-config    input-device-accel-config    input-device-accel-config-set!)
+  (libinput-config input-device-libinput-config input-device-libinput-config-set!)
+  (repeat-rate     input-device-repeat-rate     input-device-repeat-rate-set!)
+  (repeat-delay    input-device-repeat-delay    input-device-repeat-delay-set!))
+
+(define* (make-input-device-state proxy type name scroll-factor output rectangle
+                                  #:optional (libinput-proxy #f)
+                                  (accel-config #f)
+                                  (libinput-config '())
+                                  (repeat-rate #f)
+                                  (repeat-delay #f))
+  "Create a new <input-device-state> record."
+  (%make-input-device-state proxy type name scroll-factor output rectangle
+                            libinput-proxy accel-config libinput-config
+                            repeat-rate repeat-delay))
+
 (set-record-type-printer!
  <manager-state>
  (lambda (out port)
@@ -1266,6 +1335,15 @@ Returns newly created <key> record."
            (keybinding-action b)
            (keybinding-mode b)
            (keybinding-persist b))))
+
+(set-record-type-printer!
+ <input-device-state>
+ (lambda (dev port)
+   (format port "#<input-device-state type=~a name=~s proxy=~a libinput=~a>"
+           (input-device-type dev)
+           (input-device-name dev)
+           (input-device-proxy dev)
+           (input-device-libinput-proxy dev))))
 
 (define* (manager-print-tree #:optional (manager *manager*))
   "Return the MANAGER state tree in a hierarchical formatted string.

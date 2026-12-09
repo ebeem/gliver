@@ -72,6 +72,7 @@ MODULES =	gliver/config.scm \
 			gliver/river/xkb-config-manager.scm \
 			gliver/river/layer-shell-manager.scm \
 			gliver/river/input-manager.scm \
+			gliver/river/libinput-manager.scm \
 			gliver/river/wlr-layer-shell.scm \
 			gliver/river/fractional-scale-manager.scm \
 			gliver/river/viewporter-manager.scm \
@@ -87,6 +88,8 @@ MODULES =	gliver/config.scm \
 			gliver/core/workspace.scm \
 			gliver/core/shell.scm \
 			gliver/core/keyboard.scm \
+			gliver/core/libinput.scm \
+			gliver/core/input.scm \
 			gliver/core.scm \
 			gliver/contrib/commands.scm \
 			gliver/contrib/commands/container.scm \
@@ -161,6 +164,7 @@ MODULES =	gliver/config.scm \
 			gliver/contrib/keybindings/stumpwm.scm \
 			gliver/contrib/keybindings/sway.scm \
 			gliver/contrib/keybindings/gliver.scm \
+			gliver/contrib/integrations/pass.scm \
 			gliver/contrib/layout/alternating.scm \
 			gliver/contrib/layout/manual.scm
 

@@ -20,6 +20,8 @@
   #:use-module (gliver core keymap)
   #:use-module (gliver core keybinding)
   #:use-module (gliver core keyboard)
+  #:use-module (gliver core libinput)
+  #:use-module (gliver core input)
   #:use-module (gliver core workspace)
   #:declarative? #f)
 
@@ -39,5 +41,7 @@
                    (gliver core keymap)
                    (gliver core keybinding)
                    (gliver core keyboard)
+                   (gliver core libinput)
+                   (gliver core input)
                    (gliver core workspace))
 
