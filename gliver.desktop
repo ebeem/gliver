@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=Gliver
 Comment=A River Based Emacs-inspired Wayland window manager
-Exec=river -c gliver
+Exec=gliver-run
 Type=Application
 Keywords=wayland;compositor;window manager;river;stumpwm;emacs;
 DesktopNames=gliver;river;wlr

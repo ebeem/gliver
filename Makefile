@@ -230,6 +230,7 @@ gen:
 install: compile
 	@echo "Installing to $(PREFIX)..."
 	install -Dm755 bin/gliver    $(DESTDIR)$(BINDIR)/gliver
+	install -Dm755 bin/gliver-run  $(DESTDIR)$(BINDIR)/gliver-run
 	install -Dm755 bin/gliver-repl $(DESTDIR)$(BINDIR)/gliver-repl
 
 	# modules
