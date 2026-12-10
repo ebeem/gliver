@@ -14,6 +14,7 @@
   #:use-module (gliver contrib commands workspace)
   #:use-module (gliver contrib commands output)
   #:use-module (gliver contrib commands keyboard)
+  #:use-module (gliver contrib commands desktop)
   #:declarative? #f)
 
 (re-export-modules (gliver contrib commands shell)
@@ -24,4 +25,5 @@
                    (gliver contrib commands container)
                    (gliver contrib commands workspace)
                    (gliver contrib commands output)
-                   (gliver contrib commands keyboard))
+                   (gliver contrib commands keyboard)
+                   (gliver contrib commands desktop))

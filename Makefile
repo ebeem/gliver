@@ -101,6 +101,7 @@ MODULES =	gliver/config.scm \
 			gliver/contrib/commands/help.scm \
 			gliver/contrib/commands/keybindings.scm \
 			gliver/contrib/commands/keyboard.scm \
+			gliver/contrib/commands/desktop.scm \
 			gliver/contrib/debug/ipc-server.scm \
 			gliver/contrib/debug/repl-server.scm \
 			gliver/contrib/utils/systemd.scm \

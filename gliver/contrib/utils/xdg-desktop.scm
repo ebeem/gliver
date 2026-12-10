@@ -7,6 +7,7 @@
 ;;; activation environment updates, and desktop portal restarts.
 
 (define-module (gliver contrib utils xdg-desktop)
+  #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-2)
   #:use-module (gliver core)
   #:use-module (gliver contrib utils systemd)
@@ -60,10 +61,13 @@ Parameters: (PHASE)
 Parameters: (SYSTEMD?)
   - SYSTEMD?: Boolean indicating whether the session uses systemd."
   (if systemd?
-      (unless (systemd-restart '("xdg-desktop-portal"
-                                 "xdg-desktop-portal-wlr")
-                               #:no-block? #t)
-        (log-warn "systemctl restart portals failed"))
+      (let ((active-portals (filter systemd-active?
+                                    '("xdg-desktop-portal"
+                                      "xdg-desktop-portal-wlr"
+                                      "xdg-desktop-portal-gtk"))))
+        (when (pair? active-portals)
+          (unless (systemd-restart active-portals #:no-block? #t)
+            (log-warn "systemctl restart portals failed"))))
       (when (executable-exists? "pkill")
         (let* ((status (system* "pkill" "-f" "xdg-desktop-portal"))
                (rc (status:exit-val status)))

@@ -104,7 +104,7 @@ I am not sure if this is with gliver or river, but it seems to me that there are
 
 *** DONE enable variable inheritance
 
-*** TODO implement libinput and input protocols
+*** DONE implement libinput and input protocols
 allow more configuration parameters for input devices
 
 ** v0.0.7
