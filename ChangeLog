@@ -1,3 +1,37 @@
+2026-12-10  ebeem  <lord.ebeem@gmail.com>
+	Version 0.0.6 released.
+
+	UPDATES:
+	* core/window: Focus the last focused window when the
+	current one is destroyed.
+	* core/seat: Fix locking session loses focus.
+	* core/output: Fix empty container placeholder remains after
+	output removal which blocks clicks.
+	* core/input: Implement `core input` and `core libinput` with
+	global defaults and per-device rules.
+	* core/keybinding: Fix typo in undefined key parameter in
+	keybinding-sync!
+	* gleui/statusbar: Fix statusbar weather module handling of spaces
+	in city names and use nerd font icons by default.
+	* gleui/statusbar: Implement more robust function to find system
+	battery.
+	* contrib/integrations/pass: Add pass integration using palette.
+	* commands/desktop: Add desktop-portals-reassign! command to
+	 reclaim notifications and other portals services.
+	* gliver.desktop: Add bin/gliver-run wrapper to start a D-Bus
+	session when none is active.
+	* assets: Add light and dark Gliver logo icons.
+	* doc/*: Expand hacking guide and roadmap.
+
+	CONTRIBUTORS (This Release):
+	* Benjamin Slade <@emacsomancer>
+	* ebeem <@ebeem>
+	* Kat Inskip <@kittywitch>
+	* Risheng Zhou <@komorebi>
+	* Seth Grisham <@cdrwil>
+	* Yunqi Shao <@yqshao>
+
+
 2026-11-10  ebeem  <lord.ebeem@gmail.com>
 	Version 0.0.5 released.
 
@@ -59,7 +93,7 @@
 	* gleui/statusbar: statusbar modules update functions now all run
 	in a background worker to avoid main thread blocking.
 
-	CONTRIBUTORS:
+	CONTRIBUTORS (This Release):
 	* Aaron Bieber <@qbit>
 	* Christine Lemmer-Webber <@cwebber>
 	* ebeem <@ebeem>
