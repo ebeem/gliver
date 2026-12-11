@@ -33,7 +33,12 @@ Returns #t if MODULE is visible on OUTPUT, #f otherwise."
     (if (procedure? visibility)
         ;; visible? accepts both boolean and procedure to allow
         ;; components to hide themselves dynamically
-        (visibility module output)
+        (catch #t
+          (lambda () (visibility module output))
+          (lambda (key . args)
+            (log-error "statusbar: module ~a visible? failed: ~a ~a"
+                       (statusbar-module-id module) key args)
+            #f))
         visibility)))
 
 (define (%make-module-click-handler module output)
@@ -76,47 +81,53 @@ PILL-RADIUS PILL-PADDING-X PILL-PADDING-Y)
   - PILL-PADDING-X: Integer default horizontal pill padding in pixels.
   - PILL-PADDING-Y: Integer default vertical pill padding in pixels.
 Returns <gleui-widget> node, or #f when standard module text is empty."
-  (let ((widget-fn (statusbar-module-widget-fn module)))
-    (if (procedure? widget-fn)
-        ;; if widget-fn is a procedure, then the module builds its
-        ;; own <gleui-widget> tree and we should just use the procedure
-        (widget-fn module output
-                   #:bar-height bar-height
-                   #:font font
-                   #:font-size font-size
-                   #:bg-color default-bg-color
-                   #:fg-color default-fg-color
-                   #:pill-radius pill-radius
-                   #:pill-padding-x pill-padding-x
-                   #:pill-padding-y pill-padding-y)
-        ;; otherwise, the module is standard text-based and its text
-        ;; should just be rendered as <gleui-w-text> in a gleui-w-box
-        (let ((text (or (statusbar-module-text module) "")))
-          (and (not (string-null? text))
-               (let* ((padding-x (or (statusbar-module-padding-x module) pill-padding-x))
-                      (padding-y (or (statusbar-module-padding-y module) pill-padding-y))
-                      (radius    (or (statusbar-module-border-radius module) pill-radius))
-                      (bg-color  (or (statusbar-module-bg-color module) default-bg-color))
-                      (fg-color  (or (statusbar-module-fg-color module) default-fg-color)))
-                 (gleui-w-clickable
-                  (gleui-w-box
-                   (gleui-w-text text
-                                 #:font font
-                                 #:font-size font-size
-                                 #:color fg-color
-                                 #:markup? #f
-                                 #:multiline? #f)
-                   #:max-height bar-height
-                   #:padding-x padding-x
-                   #:padding-y padding-y
-                   #:radius radius
-                   #:bg-color bg-color
-                   #:border-color (statusbar-module-border-color module)
-                   #:border-width (or (statusbar-module-border-width module) 0)
-                   #:inset-border? #f
-                   #:align 'center)
-                  #:on-click (%make-module-click-handler module output)
-                  #:on-scroll (%make-module-scroll-handler module output))))))))
+  (catch #t
+    (lambda ()
+      (let ((widget-fn (statusbar-module-widget-fn module)))
+        (if (procedure? widget-fn)
+            ;; if widget-fn is a procedure, then the module builds its
+            ;; own <gleui-widget> tree and we should just use the procedure
+            (widget-fn module output
+                       #:bar-height bar-height
+                       #:font font
+                       #:font-size font-size
+                       #:bg-color default-bg-color
+                       #:fg-color default-fg-color
+                       #:pill-radius pill-radius
+                       #:pill-padding-x pill-padding-x
+                       #:pill-padding-y pill-padding-y)
+            ;; otherwise, the module is standard text-based and its text
+            ;; should just be rendered as <gleui-w-text> in a gleui-w-box
+            (let ((text (or (statusbar-module-text module) "")))
+              (and (not (string-null? text))
+                   (let* ((padding-x (or (statusbar-module-padding-x module) pill-padding-x))
+                          (padding-y (or (statusbar-module-padding-y module) pill-padding-y))
+                          (radius    (or (statusbar-module-border-radius module) pill-radius))
+                          (bg-color  (or (statusbar-module-bg-color module) default-bg-color))
+                          (fg-color  (or (statusbar-module-fg-color module) default-fg-color)))
+                     (gleui-w-clickable
+                      (gleui-w-box
+                       (gleui-w-text text
+                                     #:font font
+                                     #:font-size font-size
+                                     #:color fg-color
+                                     #:markup? #f
+                                     #:multiline? #f)
+                       #:max-height bar-height
+                       #:padding-x padding-x
+                       #:padding-y padding-y
+                       #:radius radius
+                       #:bg-color bg-color
+                       #:border-color (statusbar-module-border-color module)
+                       #:border-width (or (statusbar-module-border-width module) 0)
+                       #:inset-border? #f
+                       #:align 'center)
+                      #:on-click (%make-module-click-handler module output)
+                      #:on-scroll (%make-module-scroll-handler module output))))))))
+    (lambda (key . args)
+      (log-error "statusbar: module ~a widget-build failed: ~a ~a"
+                 (statusbar-module-id module) key args)
+      #f)))
 
 (define (%build-section module-specs output bar-height font font-size default-bg-color
                         default-fg-color pill-radius pill-padding-x pill-padding-y spacing)
