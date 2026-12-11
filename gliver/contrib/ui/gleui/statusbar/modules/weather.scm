@@ -6,6 +6,7 @@
 (define-module (gliver contrib ui gleui statusbar modules weather)
   #:use-module (ice-9 format)
   #:use-module (ice-9 threads)
+  #:use-module (srfi srfi-1)
   #:use-module (web uri)
   #:use-module (gliver core config)
   #:use-module (gliver core logs)
@@ -13,16 +14,32 @@
   #:use-module (gliver contrib ui gleui statusbar worker)
   #:declarative? #f
   #:export (
-			make-module-weather
+            make-module-weather
 ))
+
+;; maybe better to just get json at this point? there is the 'j1' format
+(define %weather-error-patterns
+  '("unknown"
+    "not available"
+    "sorry"
+    "<html"
+    "<!doctype"))
+
+(define (%valid-weather-response? res)
+  "Return #t when wttr.in RES is valid"
+  (and (string? res)
+       (not (string-null? res))
+       (not (any (lambda (pat)
+                   (string-contains-ci res pat))
+                 %weather-error-patterns))))
 
 (define (%build-weather-url city weather-format language emoji)
   (let ((language-parameter (if (> (string-length language) 0)
-                              (string-append "&lang=" language)
-                              ""))
+                                (string-append "&lang=" language)
+                                ""))
         (emoji-parameter (if (> (string-length emoji) 0)
-                           (string-append "&emoji=" emoji)
-                           "")))
+                             (string-append "&emoji=" emoji)
+                             "")))
     (format #f "wttr.in/~a?format=~a~a~a" (uri-encode city) weather-format language-parameter emoji-parameter)))
 
 (define* (make-module-weather #:key
@@ -61,13 +78,11 @@ Fetches data in a background thread so the Wayland main loop never freezes."
          (catch #t
            (lambda ()
              (let* ((url (%build-weather-url city weather-format language emoji))
-                    (cmd (format #f "curl -s --max-time 4 ~s" url))
+                    (cmd (format #f "curl -fsSL --max-time 4 ~s" url))
                     (res (statusbar-execute-shell-command cmd)))
                (with-mutex %weather-mutex
                  (cond
-                  ((and res
-                        (> (string-length res) 0)
-                        (not (string-contains res "Unknown location")))
+                  ((%valid-weather-response? res)
                    (set! %weather-cache res)
                    (set! next-text res))
                   ((string-null? %weather-cache)
